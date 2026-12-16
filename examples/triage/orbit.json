@@ -1,0 +1,42 @@
+{
+  "data-loss": {
+    "output": "critical",
+    "ms": 314,
+    "tokens": 135
+  },
+  "service-outage": {
+    "output": "critical",
+    "ms": 290,
+    "tokens": 138
+  },
+  "cold-start": {
+    "output": "bug",
+    "ms": 266,
+    "tokens": 141
+  },
+  "link-check": {
+    "output": "bug",
+    "ms": 359,
+    "tokens": 144
+  },
+  "spelling": {
+    "output": "docs",
+    "ms": 335,
+    "tokens": 147
+  },
+  "onboarding": {
+    "output": "docs",
+    "ms": 311,
+    "tokens": 150
+  },
+  "new-format": {
+    "output": "feature",
+    "ms": 287,
+    "tokens": 153
+  },
+  "ambiguous": {
+    "output": "feature",
+    "ms": 263,
+    "tokens": 156
+  }
+}

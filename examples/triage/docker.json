@@ -1,0 +1,95 @@
+{
+  "name": "Issue triage",
+  "skill": "SKILL.md",
+  "minScore": 100,
+  "minAccuracy": 100,
+  "models": [
+    {
+      "id": "Rust",
+      "kind": "docker",
+      "image": "skillbench-triage:local"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "data-loss",
+      "prompt": "Data loss after restoring a backup",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "critical"
+        }
+      ]
+    },
+    {
+      "id": "service-outage",
+      "prompt": "Regional outage on the upload service",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "critical"
+        }
+      ]
+    },
+    {
+      "id": "cold-start",
+      "prompt": "Crash on first launch",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "bug"
+        }
+      ]
+    },
+    {
+      "id": "link-check",
+      "prompt": "Broken link in the guide",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "bug"
+        }
+      ]
+    },
+    {
+      "id": "spelling",
+      "prompt": "Typo in the setup notes",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "docs"
+        }
+      ]
+    },
+    {
+      "id": "onboarding",
+      "prompt": "Guide for new contributors",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "docs"
+        }
+      ]
+    },
+    {
+      "id": "new-format",
+      "prompt": "Add support for CSV files",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "feature"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "prompt": "The screen feels different today",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "review"
+        }
+      ]
+    }
+  ]
+}

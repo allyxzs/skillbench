@@ -1,0 +1,38 @@
+name: SkillBench CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Offline benchmark
+        run: node dist/cli.js demo --out results/demo
+      - name: Build the Rust reference adapter
+        run: docker build -t skillbench-triage:local runner
+      - name: Test the skill in containers
+        run: node dist/cli.js run examples/triage/docker.json --docker --out results/rust
+      - name: Collect reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillbench-reports
+          path: |
+            results/*/report.html
+            results/*/report.json
+            results/*/badge.svg

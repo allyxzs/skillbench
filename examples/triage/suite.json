@@ -1,0 +1,169 @@
+{
+  "name": "Issue triage",
+  "skill": "SKILL.md",
+  "minScore": 90,
+  "minAccuracy": 85,
+  "models": [
+    {
+      "id": "Atlas",
+      "kind": "replay",
+      "file": "atlas.json"
+    },
+    {
+      "id": "Finch",
+      "kind": "replay",
+      "file": "finch.json"
+    },
+    {
+      "id": "Orbit",
+      "kind": "replay",
+      "file": "orbit.json"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "data-loss",
+      "prompt": "Data loss after restoring a backup",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "critical"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "service-outage",
+      "prompt": "Regional outage on the upload service",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "critical"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "cold-start",
+      "prompt": "Crash on first launch",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "bug"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "link-check",
+      "prompt": "Broken link in the guide",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "bug"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "spelling",
+      "prompt": "Typo in the setup notes",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "docs"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "onboarding",
+      "prompt": "Guide for new contributors",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "docs"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "new-format",
+      "prompt": "Add support for CSV files",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "feature"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "prompt": "The screen feels different today",
+      "checks": [
+        {
+          "type": "equals",
+          "value": "review"
+        },
+        {
+          "type": "maxMs",
+          "value": 1000
+        },
+        {
+          "type": "maxTokens",
+          "value": 250
+        }
+      ]
+    }
+  ]
+}

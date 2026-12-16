@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>SkillBench</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #191c25;
+        --blue: #343ce2;
+        --line: #deded8;
+        --paper: #f6f6f1;
+        --muted: #60626d;
+        --green: #c5f378;
+        --red: #ffb59d;
+        --mono: "Courier New", monospace;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          15px/1.45 Arial,
+          sans-serif;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      main,
+      .bar {
+        width: min(1140px, 92%);
+        margin: auto;
+      }
+      .bar,
+      .tools,
+      .flex,
+      nav,
+      .title,
+      .key,
+      .metric,
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .bar,
+      .title,
+      .key,
+      .metric {
+        justify-content: space-between;
+      }
+      .bar {
+        height: 72px;
+      }
+      .logo {
+        font-size: 23px;
+        font-weight: 750;
+        letter-spacing: -1.2px;
+        gap: 8px;
+      }
+      .logo svg {
+        width: 36px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 7px;
+        padding: 9px 14px;
+        color: inherit;
+        font-size: 14px;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--blue);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #939aff;
+      }
+      .primary {
+        background: var(--ink);
+        color: white;
+        font-weight: bold;
+      }
+      .title {
+        margin: 36px 0 22px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 4.5vw, 54px);
+        line-height: 1.12;
+        letter-spacing: -0.055em;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.8px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      .eyebrow,
+      th,
+      .tag,
+      small,
+      footer,
+      .num,
+      .mono {
+        font: 600 12px/1.4 var(--mono);
+        letter-spacing: 0.04em;
+      }
+      .eyebrow,
+      th,
+      small,
+      footer {
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      .eyebrow {
+        color: var(--blue);
+        margin-bottom: 7px;
+        letter-spacing: 0.12em;
+      }
+      .tag {
+        border-radius: 4px;
+        padding: 5px 9px;
+        background: #ebeae5;
+        display: inline-block;
+      }
+      .good {
+        background: var(--green);
+        color: #183712;
+      }
+      .bad {
+        background: var(--red);
+        color: #712511;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      nav {
+        gap: 28px;
+        border-bottom: 1px solid #ccccc6;
+        margin-bottom: 22px;
+      }
+      nav button {
+        padding: 12px 0;
+        border: 0;
+        background: none;
+        border-radius: 0;
+        border-bottom: 3px solid transparent;
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      nav button.active {
+        color: var(--blue);
+        border-color: var(--blue);
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 20px;
+        min-width: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 20px;
+      }
+      .hero {
+        isolation: isolate;
+        position: relative;
+        background: var(--blue);
+        color: white;
+        border: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 240px;
+        padding: 26px 30px;
+      }
+      .hero small {
+        color: white;
+        letter-spacing: 0.12em;
+      }
+      .hero h2 {
+        font:
+          600 96px/0.98 Arial,
+          sans-serif;
+        letter-spacing: -3px;
+        margin: 14px 0;
+      }
+      .hero h2 span {
+        font-size: 30px;
+        color: #c1c6ff;
+        letter-spacing: -2px;
+      }
+      .hero .tag {
+        font: 600 15px Arial;
+        padding: 7px 13px;
+        border-radius: 20px;
+      }
+      #wave {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        height: 100%;
+        width: 62%;
+        z-index: -1;
+      }
+      .metric {
+        font-weight: 500;
+        gap: 20px;
+      }
+      .metric b {
+        font-size: 20px;
+        letter-spacing: -0.6px;
+      }
+      .meters {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .rail {
+        height: 9px;
+        background: #e9e9e4;
+        position: relative;
+        margin-top: 5px;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .rail i {
+        display: block;
+        background: var(--blue);
+        height: 100%;
+      }
+      .rail:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0 calc(2.5% - 2px),
+          white calc(2.5% - 2px) 2.5%
+        );
+      }
+      .key {
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      th,
+      td {
+        padding: 12px 8px;
+        border-bottom: 1px solid #e7e7e1;
+      }
+      th:first-child,
+      td:first-child {
+        padding-left: 0;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      th {
+        font-size: 11px;
+      }
+      .num {
+        font-size: 14px;
+        letter-spacing: 0;
+      }
+      .dot {
+        width: 14px;
+        height: 14px;
+        background: var(--color);
+        display: inline-block;
+        transform: rotate(45deg);
+        border-radius: 3px;
+        margin: 0 6px 0 3px;
+      }
+      .matrix {
+        display: flex;
+        gap: 5px;
+      }
+      .cell {
+        width: 34px;
+        height: 30px;
+        border: 1px solid transparent;
+        padding: 0;
+        font: bold 17px var(--mono);
+        border-radius: 5px;
+      }
+      .cell:hover {
+        border-color: var(--ink);
+        transform: translateY(-2px);
+      }
+      footer {
+        display: flex;
+        gap: 15px;
+        justify-content: space-between;
+        padding: 5px 0 32px;
+        flex-wrap: wrap;
+      }
+      .filter {
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      .filter input {
+        flex: 1;
+        min-width: 130px;
+      }
+      details {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        padding: 15px 0;
+        display: grid;
+        align-items: center;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+        gap: 10px;
+        overflow-wrap: anywhere;
+      }
+      summary:hover {
+        color: var(--blue);
+      }
+      summary::after {
+        content: "+";
+        font-size: 20px;
+      }
+      details[open] summary::after {
+        content: "−";
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 14px/1.6 var(--mono);
+        background: var(--paper);
+        padding: 15px;
+        border-radius: 6px;
+        margin: 8px 0 18px;
+      }
+      .detail {
+        padding: 10px 0 20px;
+      }
+      .detail .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .detail .grid > div {
+        min-width: 0;
+      }
+      dialog {
+        width: min(610px, 94%);
+        max-height: 90vh;
+        border: none;
+        border-radius: 14px;
+        padding: 28px;
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #10132488;
+      }
+      dialog h2 {
+        overflow-wrap: anywhere;
+      }
+      .gate {
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+      }
+      #view {
+        animation: show 0.22s ease-out;
+      }
+      @keyframes show {
+        from {
+          opacity: 0.6;
+          transform: translateY(4px);
+        }
+      }
+      @media (max-width: 800px) {
+        .grid,
+        .detail .grid {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .bar {
+          height: 62px;
+        }
+        .logo {
+          font-size: 19px;
+        }
+        .logo svg {
+          width: 29px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        button,
+        select {
+          padding: 8px;
+        }
+        .panel {
+          padding: 18px;
+        }
+        .hero h2 {
+          font-size: 72px;
+        }
+        .hero h2 span {
+          font-size: 24px;
+        }
+        .hero #wave {
+          width: 50%;
+        }
+        .hero {
+          min-height: 210px;
+        }
+        .title {
+          margin: 22px 0 8px;
+        }
+        nav {
+          gap: 16px;
+          overflow: auto;
+        }
+        nav button {
+          white-space: nowrap;
+          font-size: 14px;
+        }
+        summary {
+          grid-template-columns: 1fr 1fr auto;
+        }
+        summary .muted:first-of-type {
+          display: none;
+        }
+        summary .muted:nth-child(3) {
+          display: none;
+        }
+        summary {
+          grid-template-columns: 1.3fr 1fr auto auto;
+        }
+        summary .tag {
+          font-size: 10px;
+        }
+        .title .tools {
+          flex-wrap: wrap;
+        }
+        .bar .primary {
+          font-size: 0;
+        }
+        .bar .primary::before {
+          content: "↓ JSON";
+          font-size: 12px;
+        }
+        .key {
+          gap: 8px;
+        }
+        .hero small {
+          font-size: 11px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #view {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="logo">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              fill="#343ce2"
+              d="M1 14 20 3l19 11-8 4.6-11-6.4-11 6.4zM1 26l8-4.6 11 6.4 11-6.4 8 4.6-19 11z"
+            />
+            <path fill="#191c25" d="m12 20 8-4.6 8 4.6-8 4.6z" /></svg
+          >SkillBench
+        </div>
+        <div class="tools">
+          <select id="lang" aria-label="Language"></select
+          ><button class="primary" id="download"></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="title" id="title"></div>
+      <nav></nav>
+      <section id="view"></section>
+      <footer></footer>
+    </main>
+    <dialog><div id="popup"></div></dialog>
+    <script>
+      const { r, languages, labels, lang } = "SKILLBENCH_DATA";
+      const $ = (s) => document.querySelector(s),
+        l = $("#lang"),
+        dialog = $("dialog");
+      l.innerHTML = languages.map((x) => "<option>" + x + "</option>").join("");
+      l.value = lang;
+      let tab = "overview";
+      const t = (k) => labels[k]?.[languages.indexOf(l.value)] ?? k;
+      const esc = (x) =>
+        String(x).replace(
+          /[&<>"']/g,
+          (a) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[a],
+        );
+      const pct = (x) =>
+        x.toLocaleString(l.value, { maximumFractionDigits: 1 }) + "%";
+      const status = (ok) =>
+        '<span class="tag ' +
+        (ok ? "good" : "bad") +
+        '">' +
+        (ok ? "✓ " + t("pass") : "× " + t("fail")) +
+        "</span>";
+      const label = (x) => '<span class="tag">' + esc(x) + "</span>";
+      const baseline = r.baseline ? r.regressions : "—";
+      const colors = ["#343ce2", "#ff825c", "#86be3e", "#a46ad5"];
+      function wave() {
+        const canvas = $("#wave"),
+          ctx = canvas.getContext("2d");
+        for (let j = 0; j < 26; j++) {
+          for (let i = 0; i < 50; i++) {
+            const x = i * 14,
+              y = 399 - j * 7 + Math.sin(i / 8 + j * 0.076) * 79 - i * 2.6;
+            const size = Math.min(5.1, (i + 1) * 0.25);
+            ctx.fillStyle = j > 18 ? "#c5f378" : j > 10 ? "#b7bdff" : "#8189fa";
+            ctx.fillRect(x, y, size, size);
+          }
+        }
+      }
+      function overview() {
+        const meters = ["accuracy", "compatibility", "safety"]
+          .map(
+            (k) =>
+              `<div><div class="metric">${t(k)}<b>${pct(r[k])}</b></div><div class="rail"><i style="width:${r[k]}%"></i></div></div>`,
+          )
+          .join("");
+        const rows = r.models
+          .map(
+            (m, i) =>
+              `<tr><td><span class="dot" style="--color:${colors[i % 4]}"></span> <b>${esc(m.id)}</b></td><td><div class="matrix">${r.rows.map((x, j) => (x.model !== m.id ? "" : `<button class="cell ${x.ok ? "good" : "bad"}" data-row="${j}" title="${esc(x.id)} · ${t(x.ok ? "pass" : "fail")}" aria-label="${esc(x.model)} / ${esc(x.id)} · ${t(x.ok ? "pass" : "fail")}">${x.ok ? "✓" : "×"}</button>`)).join("")}</div></td><td class="num">${pct(m.accuracy)}</td><td class="num">${m.ms} ms</td><td class="num">${m.tokens?.toLocaleString(l.value) ?? "—"}</td></tr>`,
+          )
+          .join("");
+        return `<div class="grid"><section class="panel hero"><canvas id="wave" width="680" height="480"></canvas><small>${t("score")}</small><h2>${r.score}<span> / 100</span></h2><div>${status(r.passed)}</div></section><div class="panel meters">${meters}<div class="metric" title="${r.baseline || t("none")}">${t("regressions")}<b>${baseline}</b></div></div></div>
+ <section class="panel"><div class="key"><h2>${t("comparison")}</h2><span class="muted">${r.models.length} ${t("models")} &nbsp; / &nbsp; ${r.rows.length / r.models.length} ${t("scenarios")}</span></div><div class="scroll"><table><thead><tr>${["model", "matrix", "accuracy", "latency", "tokens"].map((k) => "<th>" + t(k) + "</th>").join("")}</tr></thead><tbody>${rows}</tbody></table></div></section>
+ <section class="panel"><div class="key"><h2>${t("gates")}</h2>${label(r.baseline ? t("baseline") + " · " + r.baseline.slice(0, 8) : t("none"))}</div>${Object.entries(
+   r.gates,
+ )
+   .map(
+     ([k, v]) =>
+       `<div class="metric gate">${t(k)} ${k === "score" ? " ≥ " + r.minScore : k === "coverage" ? " ≥ " + r.minAccuracy + "%" : ""}<div>${k === "regression" && !r.baseline ? "—" : status(v)}</div></div>`,
+   )
+   .join(
+     "",
+   )}${r.missing.length ? "<p>" + t("missing") + " " + esc(JSON.stringify(r.missing)) + "</p>" : ""}</section>`;
+      }
+      function detail(x) {
+        return `<div class="detail"><div class="grid"><div><small>${t("input")}</small><pre>${esc(x.prompt)}</pre></div><div><small>${t("output")}</small><pre>${esc(x.error ?? x.output)}</pre></div></div>
+ <div class="key"><h3>${t("checks")}</h3><span class="mono">${x.ms} ms · ${x.tokens ?? "—"} ${t("tokens")}</span></div>
+ ${x.checks.map((c) => `<div class="metric gate"><code>${esc(c.type)} ${esc(c.value ?? "")}</code><div>${x.error ? "—" : status(c.ok)}</div></div>`).join("")}
+ <div class="muted">${t(x.change)} · ${esc(r.models.find((m) => m.id === x.model).source)}</div></div>`;
+      }
+      function scenarios() {
+        return `<div class="panel"><div class="flex filter"><input type="search" id="q" placeholder="${t("search")}" aria-label="${t("search")}"><select id="model" aria-label="${t("model")}"><option>${t("models")}</option>${r.models.map((x) => "<option>" + esc(x.id) + "</option>").join("")}</select><select id="filter" aria-label="${t("result")}"><option>${t("all")}</option><option>${t("filter")}</option><option>${t("regressions")}</option></select></div><div id="results"></div></div>`;
+      }
+      function filter() {
+        const mode = $("#filter").selectedIndex,
+          model = $("#model").selectedIndex;
+        $("#results").innerHTML =
+          r.rows
+            .filter(
+              (x) =>
+                (!model || r.models[model - 1].id === x.model) &&
+                (!mode || (mode === 1 ? !x.ok : x.change === "regression")) &&
+                (x.id + " " + x.prompt)
+                  .toLowerCase()
+                  .includes($("#q").value.toLowerCase()),
+            )
+            .map(
+              (x) =>
+                `<details><summary><b>${esc(x.id)}</b><span>${esc(x.model)}</span><span class="muted">${x.ms} ms</span><span class="muted">${status(x.ok)}</span></summary>${detail(x)}</details>`,
+            )
+            .join("") || t("empty");
+      }
+      function safety() {
+        return `<div class="panel"><div class="key"><h2>${t("safety")} · ${pct(r.safety)}</h2>${label(r.skill.file)}</div>
+ ${r.skill.findings.map((f) => `<div class="metric gate"><div><b>${t(f.code)}</b> · ${t("line")} ${f.line}</div><span class="tag bad">${t(f.level)}</span></div>`).join("") || "<p>" + t("clean") + "</p>"}<br><p class="muted">${t("note")}</p></div>`;
+      }
+      function render() {
+        document.documentElement.lang = l.value;
+        document.title = "SkillBench / " + r.suite;
+        $("#title").innerHTML =
+          `<div><div class="eyebrow">${t("report")}</div><h1>${esc(r.suite)}</h1></div><div class="tools">${label(r.skill.name)}${[...new Set(r.models.map((x) => x.kind))].map((k) => label(k === "replay" && r.demo ? t("demo") : k === "http" ? t("live") : "docker" === k ? "Docker" : t(k))).join("")}</div>`;
+        $("#download").textContent = "↓  " + t("download");
+        $("nav").innerHTML = ["overview", "scenarios", "safety"]
+          .map(
+            (k) =>
+              `<button data-tab="${k}" class="${k === tab ? "active" : ""}">${t(k)}</button>`,
+          )
+          .join("");
+        $("footer").innerHTML =
+          "<span>SkillBench / " +
+          esc(r.skill.digest.slice(0, 12)) +
+          "</span><span>" +
+          new Date(r.date).toLocaleString(l.value) +
+          "</span>";
+        $("#view").innerHTML =
+          tab === "overview"
+            ? overview()
+            : tab === "safety"
+              ? safety()
+              : scenarios();
+        if (tab === "overview") wave();
+        if (tab === "scenarios") {
+          filter();
+          for (const s of ["#q", "#filter", "#model"]) $(s).oninput = filter;
+        }
+      }
+      document.addEventListener("click", (e) => {
+        const el = e.target;
+        if (el.dataset.tab) {
+          tab = el.dataset.tab;
+          render();
+        }
+        if (el.dataset.row) {
+          const row = r.rows[+el.dataset.row];
+          $("#popup").innerHTML =
+            `<div class="key"><h2>${esc(row.model)} / ${esc(row.id)}</h2><button id="close" aria-label="${t("close")}">×</button></div>${status(row.ok)}${detail(row)}`;
+          dialog.showModal();
+        }
+        if (el.id === "close" || el === dialog) dialog.close();
+      });
+      l.onchange = render;
+      $("#download").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(r, null, 2)], { type: "application/json" }),
+        );
+        a.download = "report.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      render();
+    </script>
+  </body>
+</html>

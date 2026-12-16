@@ -1,0 +1,31 @@
+name: SkillBench replay
+description: Run a local SkillBench suite and check quality gates without API keys
+inputs:
+  suite:
+    description: Path to the replay suite in the checked-out project
+    required: true
+  baseline:
+    description: Optional path to a previously reviewed report
+    required: false
+    default: ""
+  language:
+    description: Initial language of the HTML report
+    default: en
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - shell: bash
+      env:
+        INPUT_SUITE: ${{ inputs.suite }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_LANG: ${{ inputs.language }}
+      run: |
+        npm ci --prefix "$GITHUB_ACTION_PATH" --ignore-scripts
+        npm run build --prefix "$GITHUB_ACTION_PATH"
+        args=()
+        if [[ -n "$INPUT_BASELINE" ]]; then args+=(--baseline "$INPUT_BASELINE"); fi
+        node "$GITHUB_ACTION_PATH/dist/cli.js" run --lang "$INPUT_LANG" --out skillbench-results "${args[@]}" -- "$INPUT_SUITE"
