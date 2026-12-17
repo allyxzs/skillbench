@@ -4,7 +4,7 @@
 
 ### Accept multiple exact answers with `anyOf`
 
-Thanks for the feedback about valid answers being marked wrong when a prompt allows several equally correct responses. That example inspired this check.
+thanks to @cfai_____ on Threads for the feedback that inspired anyOf.
 
 - Use `{ "type": "anyOf", "value": ["bug", "defect"] }` to accept either complete answer. Matching follows `equals` and remains case-sensitive.
 - Invalid or empty lists stop suite loading with a message that names the scenario.
