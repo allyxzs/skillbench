@@ -1,0 +1,24 @@
+name: Scenario or documentation
+description: Suggest a reproducible example, translation or documentation fix.
+title: "[Guide] "
+labels: ["documentation"]
+body:
+  - type: input
+    id: area
+    attributes:
+      label: File, language or command
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What is unclear or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested wording or example
+      description: Only use synthetic prompts and responses.
+    validations:
+      required: true

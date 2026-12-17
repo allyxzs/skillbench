@@ -1,0 +1,12 @@
+title: "[Idea] "
+body:
+  - type: textarea
+    attributes:
+      label: What behavior should your skill preserve?
+      description: Use an anonymized example with a prompt and expected response.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What changed?
+      description: Describe the difference and whether it should fail CI.

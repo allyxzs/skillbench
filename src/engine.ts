@@ -42,8 +42,15 @@ type Row = Sample & {
   ok: boolean;
   error?: string;
   change: string;
+  previous?: Sample;
 };
-type Reference = { suite: string; rows: Row[]; id: string };
+type Reference = {
+  score: number;
+  passed: boolean;
+  suite: string;
+  rows: Row[];
+  id: string;
+};
 
 export async function run(
   s: Suite,
@@ -113,6 +120,10 @@ export async function run(
         ok,
         checks,
         change,
+        previous:
+          old && (change === "regression" || change === "fixed")
+            ? { output: old.output, ms: old.ms, tokens: old.tokens }
+            : undefined,
       });
     }
   }
@@ -179,6 +190,8 @@ export async function run(
     gates,
     minScore: s.minScore,
     minAccuracy: s.minAccuracy,
+    baselineScore: baseline?.score,
+    baselinePassed: baseline?.passed,
     baseline: baseline?.id ?? null,
     passed: Object.values(gates).every(Boolean),
   };

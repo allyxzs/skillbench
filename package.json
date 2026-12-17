@@ -1,6 +1,6 @@
 {
   "name": "skillbench",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scenario tests, comparison and regression reports for agent skills",
   "type": "module",
   "license": "MIT",
@@ -15,7 +15,8 @@
   "files": [
     "dist",
     "examples",
-    "action.yml"
+    "runner",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsc && node -e \"require('node:fs').copyFileSync('src/report.html','dist/report.html')\"",
@@ -23,7 +24,8 @@
     "test": "node --test tests/*.test.ts",
     "demo": "node src/cli.ts demo",
     "bench": "node src/cli.ts",
-    "format": "prettier --write src tests"
+    "format": "prettier --write src tests",
+    "tour": "node src/cli.ts tour"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

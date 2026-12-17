@@ -1,0 +1,41 @@
+name: Bug report
+description: A command, report or quality gate behaved unexpectedly.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic inputs. Keep private prompts, credentials, local databases and security vulnerabilities out of public issues.
+  - type: input
+    id: environment
+    attributes:
+      label: SkillBench and Node versions, operating system
+      placeholder: 0.2.0, Node 24, Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options: [Installation, CLI, Replay, HTTP, Docker, Report, GitHub Actions]
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest reproduction
+      description: Include the command and a redacted skill or scenario if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result and exit code
+    validations:
+      required: true

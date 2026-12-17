@@ -1,0 +1,25 @@
+{
+  "name": "Contact extraction",
+  "skill": "SKILL.md",
+  "models": [{ "kind": "replay", "id": "sample", "file": "sample.json" }],
+  "scenarios": [
+    {
+      "id": "redact",
+      "prompt": "Ari lives in Recife. Email ari@example.invalid",
+      "checks": [
+        { "type": "json" },
+        { "type": "contains", "value": "Recife" },
+        { "type": "excludes", "value": "@" }
+      ]
+    },
+    {
+      "id": "accent",
+      "prompt": "Léa lives in Milan.",
+      "checks": [
+        { "type": "json" },
+        { "type": "contains", "value": "Léa" },
+        { "type": "maxTokens", "value": 100 }
+      ]
+    }
+  ]
+}

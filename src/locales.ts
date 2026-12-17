@@ -1,6 +1,10 @@
 export const languages = ["en", "pt-BR", "pt-PT", "es", "fr", "it"];
 export const labels: Record<string, string[]> = {};
 for (const row of `
+candidate|Candidate|Candidato|Candidato|Candidato|Candidat|Candidato
+blocked|A previously passing test failed. The regression gate blocked this update.|Um teste que passava falhou. A regressão bloqueou a atualização.|Um teste antes aprovado falhou. A regressão bloqueou a atualização.|Una prueba antes superada falló. La regresión bloqueó la actualización.|Un test qui passait a échoué. La régression a bloqué la mise à jour.|Un test prima superato è fallito. La regressione ha bloccato l’aggiornamento.
+inspect|Inspect checks|Ver verificações|Ver verificações|Ver comprobaciones|Voir les vérifications|Vedi verifiche
+previous|Previous output|Saída anterior|Resultado anterior|Salida anterior|Sortie précédente|Risposta precedente
 report|Skill Quality Report|Relatório de qualidade|Relatório de qualidade|Informe de calidad|Rapport de qualité|Rapporto di qualità
 overview|Overview|Visão geral|Resumo|Resumen|Aperçu|Panoramica
 scenarios|Scenarios|Cenários|Cenários|Escenarios|Scénarios|Scenari

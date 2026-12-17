@@ -192,3 +192,42 @@ test("CLI starter, pass, fail and config error exit codes", () => {
   write("init/sample.json", {});
   assert.equal(runCli().status, 1);
 });
+
+test("tour runs two real comparisons and keeps the expected failure in its report", () => {
+  const folder = join(dir, "tour");
+  const command = spawnSync(
+    process.execPath,
+    ["src/cli.ts", "tour", "--lang", "pt-BR", "--out", folder],
+    { encoding: "utf8" },
+  );
+  assert.equal(command.status, 0, command.stderr);
+  assert.match(command.stdout, /bug → feature/);
+  assert.match(command.stdout, /regressão bloqueou/);
+  const before = history(join(folder, "before"))[0];
+  const after = history(folder)[0];
+  assert.equal(before.score, 94);
+  assert.equal(after.score, 91);
+  assert.equal(after.baseline, before.id);
+  assert.equal(after.baselinePassed, true);
+  assert.equal(after.passed, false);
+  assert.equal(after.regressions, 1);
+  const delta = after.rows.find((row) => row.change === "regression");
+  assert.equal(delta?.previous?.output, "bug");
+  assert.equal(delta?.output, "feature");
+  assert.equal(after.gates.score, true);
+  assert.equal(after.gates.regression, false);
+});
+test("every example works without credentials; conflicts are detected before copying", async () => {
+  const { init } = await import("../src/starters.ts");
+  for (const id of ["greeting", "json", "triage"]) {
+    const suite = loadSuite(init(join(dir, "starters", id), id));
+    assert.ok((await run(suite)).passed);
+  }
+  const path = join(dir, "existing");
+  mkdirSync(path);
+  write("existing/suite.json", "keep");
+  assert.throws(() => init(path, "json"), /already exists/);
+  assert.equal(readFileSync(join(path, "suite.json"), "utf8"), "keep");
+  assert.throws(() => readFileSync(join(path, "SKILL.md")), /ENOENT/);
+  assert.throws(() => init(path, "../"), /Choose/);
+});

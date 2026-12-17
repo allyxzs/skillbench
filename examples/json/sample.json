@@ -1,0 +1,4 @@
+{
+  "redact": {"output": "{\"name\":\"Ari\",\"city\":\"Recife\"}", "ms": 124, "tokens": 68},
+  "accent": {"output": "{\"name\":\"Léa\",\"city\":\"Milan\"}", "ms": 109, "tokens": 62}
+}

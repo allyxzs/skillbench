@@ -3,6 +3,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "17 15 * * 5"
 
 permissions:
   contents: read
@@ -36,3 +38,51 @@ jobs:
             results/*/report.html
             results/*/report.json
             results/*/badge.svg
+      - name: Smoke test the prebuilt package from an empty directory
+        run: bash scripts/pack.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: release/
+          if-no-files-found: error
+
+  release:
+    needs: benchmark
+    if: github.repository == 'allyxzs/skillbench' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: skillbench-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+      - name: Publish a new reviewed version once
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          version="$(cat version.txt)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already exists"
+            exit 0
+          fi
+          head="$(gh api "repos/$GH_REPO/commits/main" --jq .sha)"
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping superseded commit"
+            exit 0
+          fi
+          gh release create "$tag" skillbench.tgz skillbench-demo.html SHA256SUMS \
+            --target "$GITHUB_SHA" --title "SkillBench $tag" --notes-file notes.md
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Test the public quick start
+        if: steps.publish.outputs.published == 'true'
+        run: |
+          npx --yes https://github.com/allyxzs/skillbench/releases/latest/download/skillbench.tgz tour

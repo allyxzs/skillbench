@@ -5,8 +5,12 @@ import { run } from "./engine.ts";
 import { history, save } from "./output.ts";
 import { translator } from "./locales.ts";
 import { fileURLToPath } from "node:url";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { init, tour } from "./starters.ts";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+const { version } = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+);
 
 async function main() {
   const {
@@ -15,9 +19,11 @@ async function main() {
   } = parseArgs({
     allowPositionals: true,
     options: {
+      example: { type: "string" },
+      version: { type: "boolean", short: "V" },
       skill: { type: "string" },
       lang: { type: "string", default: "en" },
-      out: { type: "string", default: ".skillbench" },
+      out: { type: "string" },
       baseline: { type: "string" },
       live: { type: "boolean" },
       docker: { type: "boolean" },
@@ -25,8 +31,14 @@ async function main() {
     },
   });
   const t = translator(v.lang);
+  if (v.version) {
+    console.log(version);
+    return;
+  }
   if (!cmd || v.help || cmd === "help") {
-    console.log(`SkillBench 0.1.0
+    console.log(`SkillBench ${version}
+  tour                         Catch a regression in two offline runs
+  --example greeting|triage|json  Starter for init
   init [directory]             Create a small, editable replay suite
   discover [directory]         Find agent instruction files
   --skill <file.md>            Override the suite's skill from the working directory
@@ -41,34 +53,18 @@ async function main() {
   --docker                     Allow local Docker images`);
     return;
   }
+  if (v.example && cmd !== "init") throw Error("--example requires init");
+  if (cmd === "tour") {
+    if (v.baseline || v.skill || v.docker || v.live || file)
+      throw Error("tour supports --out and --lang only");
+    await tour(v.out === undefined ? ".skillbench/tour" : v.out, v.lang);
+    return;
+  }
+  const out = v.out ?? ".skillbench";
   if (cmd === "init") {
-    const dir = file || ".";
-    mkdirSync(dir, { recursive: true });
-    const suite = {
-      name: "Greeting",
-      skill: "SKILL.md",
-      models: [{ kind: "replay", id: "sample", file: "sample.json" }],
-      scenarios: [
-        {
-          id: "hello",
-          prompt: "Say hello",
-          checks: [{ type: "equals", value: "Hello!" }],
-        },
-      ],
-    };
-    const files = {
-      "SKILL.md":
-        "---\nname: greeting\ndescription: A tiny example.\n---\nReply with Hello!",
-      "sample.json": JSON.stringify(
-        { hello: { output: "Hello!", ms: 12, tokens: 7 } },
-        null,
-        2,
-      ),
-      "suite.json": JSON.stringify(suite, null, 2),
-    };
-    for (const [name, data] of Object.entries(files))
-      writeFileSync(join(dir, name), data + "\n", { flag: "wx" });
-    console.log(join(dir, "suite.json"));
+    const path = init(file || ".", v.example);
+    console.log(path);
+    console.log("skillbench run " + JSON.stringify(path));
     return;
   }
   if (cmd === "discover") {
@@ -86,7 +82,7 @@ async function main() {
   }
   if (cmd === "history") {
     console.log(t("history"));
-    for (const r of history(v.out))
+    for (const r of history(out))
       console.log(
         r.date,
         r.suite,
@@ -110,7 +106,7 @@ async function main() {
     v.baseline ? JSON.parse(read(v.baseline)) : undefined,
   );
   r.demo = cmd === "demo";
-  save(v.out, r, v.lang);
+  save(out, r, v.lang);
   console.log("\n  SkillBench  /  " + r.suite + "  ·  " + r.skill.name + "\n");
   for (const m of r.models)
     console.log(
@@ -153,7 +149,7 @@ async function main() {
     r.accuracy.toFixed(1) + "%  ·  " + t("regressions"),
     r.baseline ? r.regressions : "—",
   );
-  console.log("  " + join(v.out, "report.html") + "\n");
+  console.log("  " + join(out, "report.html") + "\n");
   if (!r.passed) process.exitCode = 1;
 }
 main().catch((e) => {

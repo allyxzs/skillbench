@@ -1,40 +1,74 @@
 <div align="center">
-  <img src="docs/media/logo.svg" alt="" width="78">
+  <img src="docs/media/logo.svg" alt="" width="54">
   <h1>SkillBench</h1>
-  <strong>Write a test for the behavior you want your agent to keep.</strong>
-  <p>One Markdown skill · A suite of prompts · A verdict you can inspect</p>
-  <a href="https://github.com/allyxzs/skillbench/actions/workflows/ci.yml"><img alt="SkillBench CI" src="https://github.com/allyxzs/skillbench/actions/workflows/ci.yml/badge.svg"></a>
-  <img src="docs/media/replay.svg" alt="Synthetic replay example, 94 out of 100">
-  <br><br>
-  <img src="docs/media/tour.gif" width="100%" alt="Open a failed cell in the report, read the response and filter the scenario list">
-  <br>
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#write-a-suite">Write a suite</a> ·
-  <a href="#run-against-models">Run against models</a> ·
-  <a href="#catch-a-regression">Regressions</a> ·
-  <a href="#github-actions">GitHub Actions</a>
+  <strong>Catch AI skill regressions before you merge.</strong>
+  <p>Yesterday a crash was a <code>bug</code>. Today the agent calls it a <code>feature</code>.<br>SkillBench blocks the change even though the score is still <b>91/100</b>.</p>
 </div>
 
-## What should happen to “Broken link in the guide”?
+```sh
+npx --yes https://github.com/allyxzs/skillbench/releases/latest/download/skillbench.tgz tour
+```
 
-A triage skill routes issues by the first matching rule. “Broken” comes before “guide”, so the expected label is **bug**. One of our example targets returns **docs**. The response is quick, short and wrong.
+<p align="center">
+  <a href="https://github.com/allyxzs/skillbench/releases/latest/download/skillbench-demo.html">Download the interactive demo</a> ·
+  <a href="#quick-start">Install</a> ·
+  <a href="#community">Contribute</a> ·
+  <a href="https://github.com/allyxzs/skillbench/releases">Releases</a>
+</p>
 
-SkillBench turns that kind of mistake into a repeatable test. Give each scenario a stable ID, a prompt and explicit checks. Run the same suite across targets, open a failed cell and see the exact expectation that changed. The CLI returns a nonzero exit code when a quality gate fails.
-
-> **About the demo** · Atlas, Finch and Orbit are fictional targets. Their outputs, latencies and token counts are synthetic fixtures. The screenshots and GIFs show the actual report rendered from those fixtures. The badge above is a snapshot of that replay.
+![Seven-second tour of a synthetic replay. Atlas changes the label from bug to feature and the regression gate fails.](docs/media/quickstart.gif)
 
 ## Quick start
 
-Use **Node.js 24+** and npm. The offline tour needs no API key, Docker daemon or Rust toolchain.
+The command above uses **Node.js 24+ and npm**. It downloads a prebuilt CLI, runs two synthetic benchmarks locally and writes the result to `.skillbench/tour/report.html`. No clone, account, API key or Docker setup is required. Alternatively, download the HTML demo above and open it in a browser without installing anything.
 
-```bash
-git clone https://github.com/allyxzs/skillbench.git
-cd skillbench
-npm ci
-npm run demo
+**Select “Inspect checks”** to see the response that changed. The first run passes at 94/100. The second clears the 90-point score threshold but fails one previously passing test. The tutorial exits successfully when it reproduces that exact failure. A regular `run` exits with code 1 for a failed gate.
+
+### Keep the CLI
+
+Install the latest prebuilt release in one command. To pin this version, replace `latest/download` with `download/v0.2.0`.
+
+```sh
+npm install -g https://github.com/allyxzs/skillbench/releases/latest/download/skillbench.tgz
 ```
 
-Open `.skillbench/report.html` in a browser. It works from disk and includes the data, styling and interaction code. Select a red cell to inspect its prompt, response and checks. Use **Scenarios → Failures only** to isolate the two misses.
+### Start with an editable example
+
+```sh
+skillbench init my-suite --example json
+skillbench run my-suite/suite.json
+```
+
+| Starter | What you can try | First edit |
+| --- | --- | --- |
+| [greeting](examples/greeting) | A single exact match, the default for `init` | Change the recorded greeting in `sample.json`. |
+| [json](examples/json) | JSON, text, redaction and token checks | Lower the budget in `suite.json` to 50 tokens. |
+| [triage](examples/triage) | Three synthetic models and eight scenarios | Use `atlas-candidate.json` in place of `atlas.json` for the Atlas target. |
+
+Run `skillbench demo` for the original passing benchmark. Append `--lang pt-BR`, `pt-PT`, `es`, `fr`, `it` or `en` to a tour, demo or run command to choose the report language.
+
+## Community
+
+[Join the discussion](https://github.com/allyxzs/skillbench/issues/1) · [Report a bug or suggest a feature](https://github.com/allyxzs/skillbench/issues/new/choose) · [Contribution guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+What should a skill **never** get wrong? Share a tiny anonymized example in our [community thread](https://github.com/allyxzs/skillbench/issues/1). For a first contribution, try [writing a JSON walkthrough](https://github.com/allyxzs/skillbench/issues/2) or [improving keyboard and screen reader feedback](https://github.com/allyxzs/skillbench/issues/3).
+
+We aim for a small release each week when changes are ready. [Release builds](https://github.com/allyxzs/skillbench/releases) include a ready-to-run CLI, a standalone HTML example and SHA-256 checksums. See the [release process](docs/releases.md).
+
+## Explore the benchmark
+
+[Write a suite](#write-a-suite) · [Compare models](#run-against-models) · [Catch a regression](#catch-a-regression) · [Scoring](#how-the-score-works) · [GitHub Actions](#github-actions)
+
+<p>
+  <a href="https://github.com/allyxzs/skillbench/actions/workflows/ci.yml"><img alt="SkillBench CI" src="https://github.com/allyxzs/skillbench/actions/workflows/ci.yml/badge.svg"></a>
+  <img src="docs/media/replay.svg" alt="Synthetic replay baseline, 94 out of 100">
+</p>
+
+Atlas, Finch and Orbit are fictional targets. Their outputs, latencies and token counts come from synthetic fixtures. The baseline badge is a snapshot of this example. HTTP targets let you measure actual responses.
+
+![Open a failed cell in the report, inspect its checks and filter the scenario list](docs/media/tour.gif)
+
+Open `.skillbench/report.html` after `skillbench demo`. Select a red cell, then **Scenarios → Failures only** to isolate the two misses. In one example, the skill must route “Broken link in the guide” to **bug** because the first matching rule wins. Finch returns **docs**. The time and token budgets both pass.
 
 ![Score, accuracy, compatibility, safety and a comparison matrix for the three synthetic targets](docs/media/overview.png)
 
@@ -45,15 +79,15 @@ Open `.skillbench/report.html` in a browser. It works from disk and includes the
 | `badge.svg` | Score and verdict with a replay label when fixtures contributed |
 | `history.sqlite` | Local history, including prior reports even when the latest files change |
 
-Use `--out path` to keep independent runs apart. The CLI lists the last 20 runs with `node dist/cli.js history`.
+Use `--out path` to keep independent runs apart. The CLI lists the last 20 runs with `skillbench history`.
 
 ## Bring a skill
 
 ```bash
-node dist/cli.js discover .
-node dist/cli.js scan examples/triage/SKILL.md
-node dist/cli.js init my-suite
-node dist/cli.js run my-suite/suite.json
+skillbench discover .
+skillbench scan examples/triage/SKILL.md
+skillbench init my-suite
+skillbench run my-suite/suite.json
 ```
 
 `init` creates an editable greeting skill, one replay file and a suite. It refuses to overwrite individual files. Replace the sample prompt, checks and responses as a set.
@@ -136,7 +170,7 @@ Start with [the live suite](examples/triage/live.json). Replace its `models` arr
 ```bash
 export BENCH_URL=http://127.0.0.1:8080/v1/chat/completions
 # Supply BENCH_KEY through your environment, or omit keyEnv for a local server without authentication.
-node dist/cli.js run examples/triage/live.json --live --out results/live
+skillbench run examples/triage/live.json --live --out results/live
 ```
 
 Each target can use its own endpoint and key variable names. The URL must be HTTPS or loopback HTTP. Redirects are disabled. The runner sends the skill as a system message and the prompt as a user message. It reads `choices[0].message.content` and optional `usage.total_tokens`. Times include request and response processing. The report shows mean time per target and the sum of known token counts only when all calls reported usage.
@@ -149,7 +183,7 @@ The [reference adapter](runner/main.rs) interprets ordered `- phrase => label` r
 
 ```bash
 docker build -t skillbench-triage:local runner
-node dist/cli.js run examples/triage/docker.json --docker --out results/rust
+skillbench run examples/triage/docker.json --docker --out results/rust
 ```
 
 For your own adapter, build a local image with an entrypoint that reads UTF-8 **skill text + one NUL byte + prompt** from stdin and prints just the response to stdout. Exit zero on success. Each invocation has a read-only filesystem, no network, no host volume, a non-root UID, dropped capabilities, one CPU, 256 MiB of memory and a 64-process limit. Pulling is disabled. Container startup counts toward time. This protocol does not report tokens. Use trusted images.
@@ -161,7 +195,7 @@ For your own adapter, build a local image with an entrypoint that reads UTF-8 **
 Keep an approved report, then run the candidate with the same suite name and stable target and scenario IDs. The following reproducible drill modifies a copy of the example.
 
 ```bash
-node dist/cli.js demo --out .skillbench/base
+skillbench demo --out .skillbench/base
 cp -R examples/triage .skillbench/candidate
 node --input-type=module <<'JS'
 import fs from 'node:fs'
@@ -170,7 +204,7 @@ const samples = JSON.parse(fs.readFileSync(file, 'utf8'))
 samples['cold-start'].output = 'feature'
 fs.writeFileSync(file, JSON.stringify(samples))
 JS
-node dist/cli.js run .skillbench/candidate/suite.json \
+skillbench run .skillbench/candidate/suite.json \
   --baseline .skillbench/base/report.json --out .skillbench/after
 ```
 
@@ -243,15 +277,20 @@ Exit codes are **0** for pass, **1** for a failed gate and **2** for setup, conf
 | `en` | `pt-BR` | `pt-PT` | `es` | `fr` | `it` |
 
 ```bash
-npm run demo -- --lang pt-BR
+skillbench demo --lang pt-BR
 ```
 
 Scenario text, raw model output, configuration keys, help and diagnostic messages retain their original language.
 
 ## Development
 
+The commands that reference `examples/triage` use files from this repository. You can also obtain those files with `skillbench init examples/triage --example triage`. For a source checkout, use `node dist/cli.js` in place of `skillbench` after `npm ci`.
+
 ```bash
+git clone https://github.com/allyxzs/skillbench.git
+cd skillbench
 npm ci
+npm run tour
 npm test
 npm run build
 npm run format
@@ -268,6 +307,6 @@ The TypeScript CLI runs on Node.js built-ins, including SQLite. The Rust adapter
 | Language strings | [locales.ts](src/locales.ts) |
 | Test suite | [bench.test.ts](tests/bench.test.ts) |
 
-Contributions are welcome. For a new assertion or adapter, include a passing example, a failing example and a test for missing data.
+[Contributions are welcome](CONTRIBUTING.md). For a new assertion or adapter, include a passing example, a failing example and a test for missing data.
 
 [MIT](LICENSE) · Built by [allyxzs](https://github.com/allyxzs)

@@ -1,0 +1,7 @@
+{
+  "hello": {
+    "output": "Hello!",
+    "ms": 12,
+    "tokens": 7
+  }
+}

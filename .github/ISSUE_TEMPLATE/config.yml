@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Community discussion and usage questions
+    url: https://github.com/allyxzs/skillbench/issues/1
+    about: Share a skill testing challenge or ask how to write your first suite.
+  - name: Find a first contribution
+    url: https://github.com/allyxzs/skillbench/contribute
+    about: Pick an issue labeled good first issue.
