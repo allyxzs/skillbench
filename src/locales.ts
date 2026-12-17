@@ -25,6 +25,7 @@ live|Live|Ao vivo|Em direto|En vivo|En direct|Dal vivo
 all|All results|Todos os resultados|Todos os resultados|Todos los resultados|Tous les résultats|Tutti i risultati
 filter|Failures only|Apenas falhas|Apenas falhas|Solo fallos|Échecs seuls|Solo errori
 search|Find a scenario|Buscar cenário|Procurar cenário|Buscar escenario|Rechercher un scénario|Cerca uno scenario
+acceptable|Accepted responses|Respostas aceitas|Respostas aceites|Respuestas aceptadas|Réponses acceptées|Risposte accettate
 input|Input|Entrada|Entrada|Entrada|Entrée|Input
 output|Output|Saída|Saída|Salida|Sortie|Risposta
 checks|Checks|Verificações|Verificações|Comprobaciones|Vérifications|Verifiche

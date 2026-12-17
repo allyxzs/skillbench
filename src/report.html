@@ -378,6 +378,10 @@
       .detail {
         padding: 10px 0 20px;
       }
+      .detail .gate code {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
       .detail .grid {
         grid-template-columns: 1fr 1fr;
       }
@@ -694,9 +698,19 @@
    )}${r.missing.length ? "<p>" + t("missing") + " " + esc(JSON.stringify(r.missing)) + "</p>" : ""}</section>`;
       }
       function detail(x) {
-        return `<div class="detail"><div class="grid"><div><small>${t("input")}</small><pre>${esc(x.prompt)}</pre></div><div><small>${t("output")}</small><pre>${esc(x.error ?? x.output)}</pre></div></div>
+        const misses = x.error
+          ? []
+          : x.checks.filter((c) => c.type === "anyOf" && !c.ok);
+        const prompt = `<div><small>${t("input")}</small><pre>${esc(x.prompt)}</pre></div>`;
+        const accepted = misses
+          .map(
+            (c) =>
+              `<small>${t("acceptable")}</small><pre>${c.value.map((v) => esc(JSON.stringify(v))).join("\n")}</pre>`,
+          )
+          .join("");
+        return `<div class="detail">${accepted ? prompt : ""}<div class="grid">${accepted ? `<div class="accepted">${accepted}</div>` : prompt}<div><small>${t("output")}</small><pre>${esc(x.error ?? x.output)}</pre></div></div>
  ${x.previous ? `<small>${t("previous")}</small><pre>${esc(x.previous.output)} · ${esc(x.previous.ms)} ms · ${esc(x.previous.tokens ?? "—")} ${t("tokens")}</pre>` : ""}<div class="key"><h3>${t("checks")}</h3><span class="mono">${x.ms} ms · ${x.tokens ?? "—"} ${t("tokens")}</span></div>
- ${x.checks.map((c) => `<div class="metric gate"><code>${esc(c.type)} ${esc(c.value ?? "")}</code><div>${x.error ? "—" : status(c.ok)}</div></div>`).join("")}
+ ${x.checks.map((c) => `<div class="metric gate"><code>${esc(c.type)} ${c.type === "anyOf" ? (!x.error && !c.ok ? "" : esc(JSON.stringify(c.value))) : esc(c.value ?? "")}</code><div>${x.error ? "—" : status(c.ok)}</div></div>`).join("")}
  <div class="muted">${t(x.change)} · ${esc(r.models.find((m) => m.id === x.model).source)}</div></div>`;
       }
       function scenarios() {

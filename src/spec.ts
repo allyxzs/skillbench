@@ -2,10 +2,12 @@ import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { createHash } from "node:crypto";
 
-export type Check = {
-  type: "contains" | "excludes" | "equals" | "json" | "maxTokens" | "maxMs";
-  value?: string | number;
-};
+export type Check =
+  | { type: "anyOf"; value: string[] }
+  | {
+      type: "contains" | "excludes" | "equals" | "json" | "maxTokens" | "maxMs";
+      value?: string | number;
+    };
 export type Scenario = { id: string; prompt: string; checks: Check[] };
 export type Target = { id: string } & (
   | { kind: "replay"; file: string }
@@ -92,6 +94,15 @@ export function loadSuite(file: string): Suite {
       "Invalid scenario " + c.id,
     );
     for (const a of c.checks) {
+      if (a?.type === "anyOf") {
+        ensure(
+          Array.isArray(a.value) && a.value.length > 0 && a.value.every(valid),
+          'Invalid anyOf in scenario "' +
+            c.id +
+            '": value must be a non-empty array of non-blank strings without NUL characters',
+        );
+        continue;
+      }
       ensure(
         a &&
           (["equals", "contains", "excludes"].includes(a.type)

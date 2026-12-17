@@ -1,6 +1,6 @@
 {
   "name": "skillbench",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Scenario tests, comparison and regression reports for agent skills",
   "type": "module",
   "license": "MIT",

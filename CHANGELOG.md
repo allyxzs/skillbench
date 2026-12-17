@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+### Accept multiple exact answers with `anyOf`
+
+Thanks for the feedback about valid answers being marked wrong when a prompt allows several equally correct responses. That example inspired this check.
+
+- Use `{ "type": "anyOf", "value": ["bug", "defect"] }` to accept either complete answer. Matching follows `equals` and remains case-sensitive.
+- Invalid or empty lists stop suite loading with a message that names the scenario.
+- Failed checks show the accepted responses alongside the actual output in the HTML report. The JSON report preserves each option as a separate string.
+
+Existing checks keep their behavior. All other checks in the scenario must still pass.
+
 ## 0.2.0
 
 ### Try a regression in one command

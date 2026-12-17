@@ -231,3 +231,95 @@ test("every example works without credentials; conflicts are detected before cop
   assert.throws(() => readFileSync(join(path, "SKILL.md")), /ENOENT/);
   assert.throws(() => init(path, "../"), /Choose/);
 });
+
+const alternatives = ["bug", "defect", "issue"];
+function matchesAlternative(output: string) {
+  return evaluate(
+    { output, ms: 12, tokens: 2 },
+    {
+      id: "routing",
+      prompt: "Classify a crash",
+      checks: [{ type: "anyOf", value: alternatives }],
+    },
+  )[0].ok;
+}
+test("anyOf accepts the first option", () => {
+  assert.equal(matchesAlternative("bug"), true);
+});
+test("anyOf accepts the last option and trims the response like equals", () => {
+  assert.equal(matchesAlternative("issue"), true);
+  assert.equal(matchesAlternative("\tissue\n"), true);
+});
+test("anyOf rejects unlisted answers, substrings and case variants", () => {
+  for (const output of [
+    "feature",
+    "probably a bug",
+    "Bug",
+    "bug or issue",
+    "",
+    "bug,defect,issue",
+  ]) {
+    assert.equal(matchesAlternative(output), false, output);
+  }
+});
+test("anyOf rejects an empty list and identifies the scenario", () => {
+  const suite = example();
+  suite.scenarios[0].checks = [{ type: "anyOf", value: [] }];
+  assert.throws(
+    () => loadSuite(write("empty-options.json", suite)),
+    /anyOf.*data-loss.*non-empty array/,
+  );
+});
+test("anyOf rejects malformed lists before execution", () => {
+  for (const value of [
+    undefined,
+    null,
+    {},
+    "bug",
+    [""],
+    ["bug", "  "],
+    ["bug", null],
+    [42],
+    [["bug"]],
+    ["a\0b"],
+  ]) {
+    const suite = example();
+    const file = write("bad-options.json", {
+      ...suite,
+      scenarios: [
+        {
+          id: "routing",
+          prompt: "Classify",
+          checks: [{ type: "anyOf", value }],
+        },
+      ],
+    });
+    assert.throws(() => loadSuite(file), /anyOf.*routing.*non-blank strings/);
+  }
+});
+test("anyOf preserves the other checks and reports expected and actual answers", async () => {
+  const s = loadSuite("examples/greeting/suite.json");
+  s.scenarios[0].checks = [
+    { type: "anyOf", value: ["Hello!", "Hi!"] },
+    { type: "maxMs", value: 1 },
+  ];
+  const report = await run(loadSuite(write("combined.json", s)));
+  assert.deepEqual(
+    report.rows[0].checks.map((x) => x.ok),
+    [true, false],
+  );
+  assert.equal(report.passed, false);
+  const choices = ["Hello, world!", "<b>Hi</b>"];
+  s.scenarios[0].checks = [{ type: "anyOf", value: choices }];
+  const failed = await run(loadSuite(write("miss.json", s)));
+  assert.equal(failed.passed, false);
+  const out = join(dir, "anyof");
+  save(out, failed, "en");
+  const [row] = JSON.parse(readFileSync(join(out, "report.json"), "utf8")).rows;
+  assert.deepEqual(row.checks, [{ type: "anyOf", value: choices, ok: false }]);
+  assert.equal(row.output, "Hello!");
+  assert.doesNotMatch(
+    readFileSync(join(out, "report.html"), "utf8"),
+    /<b>Hi<\/b>/,
+  );
+});

@@ -26,7 +26,7 @@ The command above uses **Node.js 24+ and npm**. It downloads a prebuilt CLI, run
 
 ### Keep the CLI
 
-Install the latest prebuilt release in one command. To pin this version, replace `latest/download` with `download/v0.2.0`.
+Install the latest prebuilt release in one command. To pin this version, replace `latest/download` with `download/v0.3.0`.
 
 ```sh
 npm install -g https://github.com/allyxzs/skillbench/releases/latest/download/skillbench.tgz
@@ -141,10 +141,19 @@ The corresponding `local.json` uses scenario IDs as keys.
 | Check | Passing condition |
 | --- | --- |
 | `equals` | Trimmed response exactly matches the given string |
+| `anyOf` | Trimmed response exactly matches one string in a non-empty array |
 | `contains` / `excludes` | Case-sensitive substring is present / absent |
 | `json` | Entire response parses as JSON. Omit `value` |
 | `maxTokens` | Total reported tokens are known and within the inclusive limit |
 | `maxMs` | Elapsed milliseconds are within the inclusive limit |
+
+Use one `anyOf` check when several complete responses are correct.
+
+```json
+{ "type": "anyOf", "value": ["bug", "defect"] }
+```
+
+Both `bug` and `defect` pass. `Bug` and `probably a bug` fail. Like `equals`, the check trims only the response and respects case. Each option must be a non-blank string. The report shows the accepted responses beside a failed answer.
 
 Every check must pass. A missing replay, a timeout or an invalid provider response fails the execution gate. Missing usage appears as a dash and fails a token budget. The runner makes one sequential attempt per model and scenario. Repeat live runs to understand variation.
 
@@ -244,7 +253,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: allyxzs/skillbench@ce8092f0f525a4cc42ddc164e98a8cf9b4216483
+      - uses: allyxzs/skillbench@v0.3.0
         with:
           suite: tests/skills/suite.json
           language: en

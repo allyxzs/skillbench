@@ -10,6 +10,9 @@ export function evaluate(s: Sample, scenario: Scenario) {
       case "equals":
         ok = s.output.trim() === value;
         break;
+      case "anyOf":
+        ok = check.value.includes(s.output.trim());
+        break;
       case "contains":
         ok = s.output.includes(String(value));
         break;
