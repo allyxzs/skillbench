@@ -710,10 +710,12 @@
             (c) =>
               `<small>${t("acceptable")}</small><pre>${c.value.map((v) => esc(JSON.stringify(v))).join("\n")}</pre>`,
           )
-          ous ? `<small>${t("previous")}</small><pre>${esc(x.previous.output)} · ${esc(x.previous.ms)} ms · ${esc(x.previous.tokens ?? "—")} ${t("tokens")}</pre>` : ""}<div class="key"><h3>${t("checks")}</h3><span class="mono">${x.ms} ms · ${x.tokens ?? "—"} ${t("tokens")}</span></div>
+        .join("");
+        return `<div class="detail">${accepted ? prompt : ""}<div class="grid">${accepted ? `<div class="accepted">${accepted}</div>` : prompt}<div><small>${t("output")}</small><pre>${esc(x.error ?? x.output)}</pre>
+          ${x.previous ? `<small>${t("previous")}</small><pre>${esc(x.previous.output)} · ${esc(x.previous.ms)} ms · ${esc(x.previous.tokens ?? "—")} ${t("tokens")}</pre>` : ""}<div class="key"><h3>${t("checks")}</h3><span class="mono">${x.ms} ms · ${x.tokens ?? "—"} ${t("tokens")}</span></div>
  ${x.checks.map((c) => `<div class="metric gate"><code>${esc(c.type)} ${c.type === "anyOf" ? (!x.error && !c.ok ? "" : esc(JSON.stringify(c.value))) : esc(c.value ?? "")}</code><div>${x.error ? "—" : status(c.ok)}</div></div>`).join("")}
  <div class="muted">${t(x.change)} · ${esc(r.models.find((m) => m.id === x.model).source)}</div></div>`;
-      }
+    }
       function scenarios() {
         return `<div class="panel"><div class="flex filter"><input type="search" id="q" placeholder="${t("search")}" aria-label="${t("search")}"><select id="model" aria-label="${t("model")}"><option>${t("models")}</option>${r.models.map((x) => "<option>" + esc(x.id) + "</option>").join("")}</select><select id="filter" aria-label="${t("result")}"><option>${t("all")}</option><option>${t("filter")}</option><option>${t("regressions")}</option></select></div><p id="count" class="muted" role="status" aria-live="polite"></p><div id="results"></div></div>`;
       }
