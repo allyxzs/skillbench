@@ -51,6 +51,9 @@
         align-items: center;
         gap: 12px;
       }
+      #count {
+        margin: 10px 0 0;
+      }
       .bar,
       .title,
       .key,
@@ -707,28 +710,29 @@
             (c) =>
               `<small>${t("acceptable")}</small><pre>${c.value.map((v) => esc(JSON.stringify(v))).join("\n")}</pre>`,
           )
-          .join("");
-        return `<div class="detail">${accepted ? prompt : ""}<div class="grid">${accepted ? `<div class="accepted">${accepted}</div>` : prompt}<div><small>${t("output")}</small><pre>${esc(x.error ?? x.output)}</pre></div></div>
- ${x.previous ? `<small>${t("previous")}</small><pre>${esc(x.previous.output)} · ${esc(x.previous.ms)} ms · ${esc(x.previous.tokens ?? "—")} ${t("tokens")}</pre>` : ""}<div class="key"><h3>${t("checks")}</h3><span class="mono">${x.ms} ms · ${x.tokens ?? "—"} ${t("tokens")}</span></div>
+          ous ? `<small>${t("previous")}</small><pre>${esc(x.previous.output)} · ${esc(x.previous.ms)} ms · ${esc(x.previous.tokens ?? "—")} ${t("tokens")}</pre>` : ""}<div class="key"><h3>${t("checks")}</h3><span class="mono">${x.ms} ms · ${x.tokens ?? "—"} ${t("tokens")}</span></div>
  ${x.checks.map((c) => `<div class="metric gate"><code>${esc(c.type)} ${c.type === "anyOf" ? (!x.error && !c.ok ? "" : esc(JSON.stringify(c.value))) : esc(c.value ?? "")}</code><div>${x.error ? "—" : status(c.ok)}</div></div>`).join("")}
  <div class="muted">${t(x.change)} · ${esc(r.models.find((m) => m.id === x.model).source)}</div></div>`;
       }
       function scenarios() {
-        return `<div class="panel"><div class="flex filter"><input type="search" id="q" placeholder="${t("search")}" aria-label="${t("search")}"><select id="model" aria-label="${t("model")}"><option>${t("models")}</option>${r.models.map((x) => "<option>" + esc(x.id) + "</option>").join("")}</select><select id="filter" aria-label="${t("result")}"><option>${t("all")}</option><option>${t("filter")}</option><option>${t("regressions")}</option></select></div><div id="results"></div></div>`;
+        return `<div class="panel"><div class="flex filter"><input type="search" id="q" placeholder="${t("search")}" aria-label="${t("search")}"><select id="model" aria-label="${t("model")}"><option>${t("models")}</option>${r.models.map((x) => "<option>" + esc(x.id) + "</option>").join("")}</select><select id="filter" aria-label="${t("result")}"><option>${t("all")}</option><option>${t("filter")}</option><option>${t("regressions")}</option></select></div><p id="count" class="muted" role="status" aria-live="polite"></p><div id="results"></div></div>`;
       }
       function filter() {
         const mode = $("#filter").selectedIndex,
           model = $("#model").selectedIndex;
-        $("#results").innerHTML =
-          r.rows
-            .filter(
-              (x) =>
-                (!model || r.models[model - 1].id === x.model) &&
-                (!mode || (mode === 1 ? !x.ok : x.change === "regression")) &&
-                (x.id + " " + x.prompt)
-                  .toLowerCase()
-                  .includes($("#q").value.toLowerCase()),
-            )
+        const shown = r.rows.filter(
+            (x) =>
+              (!model || r.models[model - 1].id === x.model) &&
+              (!mode || (mode === 1 ? !x.ok : x.change === "regression")) &&
+              (x.id + " " + x.prompt)
+                .toLowerCase()
+                .includes($("#q").value.toLowerCase()),
+          );
+        $("#count").textContent = t("shown")
+          .replace("{count}", shown.length)
+            .replace("{total}", r.rows.length);
+          $("#results").innerHTML =
+              shown
             .map(
               (x) =>
                 `<details><summary><b>${esc(x.id)}</b><span>${esc(x.model)}</span><span class="muted">${x.ms} ms</span><span class="muted">${status(x.ok)}</span></summary>${detail(x)}</details>`,
