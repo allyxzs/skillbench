@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Announce scenario filter result counts to screen readers
+
+Thanks to @sapeyasapeya-create for the first external contribution to SkillBench.
+
+- Filtering or searching scenarios in the HTML report now shows a localized count of visible scenarios in a polite live region, without moving keyboard focus.
+- The count message is available in all six report languages.
+
 ## 0.3.0
 
 ### Accept multiple exact answers with `anyOf`
