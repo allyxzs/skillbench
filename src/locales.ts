@@ -59,6 +59,7 @@ close|Close|Fechar|Fechar|Cerrar|Fermer|Chiudi
 result|Result|Resultado|Resultado|Resultado|Résultat|Risultato
 demo|Synthetic replay|Simulação|Simulação|Simulación|Simulation|Simulazione
 history|Run history|Histórico de execuções|Histórico de execuções|Historial de ejecuciones|Historique des exécutions|Cronologia esecuzioni
+shown|{count} of {total} scenarios shown|{count} de {total} cenários exibidos|{count} de {total} cenários apresentados|{count} de {total} escenarios mostrados|{count} scénarios affichés sur {total}|{count} scenari mostrati su {total}
 `
   .trim()
   .split("\n")) {
